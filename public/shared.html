@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shared Activity - RunTracker</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>🏃 RunTracker</h1>
+    <div id="shared-activity" class="card">
+      <p class="muted">Loading...</p>
+    </div>
+    <a href="/" class="btn btn-secondary" style="margin-top: 1rem; display: inline-block;">← Back to RunTracker</a>
+  </div>
+
+  <script>
+    async function loadSharedActivity() {
+      const token = window.location.pathname.split('/shared/')[1];
+      const container = document.getElementById('shared-activity');
+
+      try {
+        const res = await fetch(`/api/public/activities/${token}`);
+        if (!res.ok) throw new Error('Not found');
+
+        const activity = await res.json();
+        const pace = (activity.duration_minutes / activity.distance_km).toFixed(2);
+
+        container.innerHTML = `
+          <div class="shared-header">
+            <span class="shared-by">Shared by <strong>${escapeHtml(activity.username)}</strong></span>
+          </div>
+          <h2>${escapeHtml(activity.title)}</h2>
+          <div class="activity-stats">
+            <div class="stat">
+              <span class="stat-value">${activity.distance_km}</span>
+              <span class="stat-label">km</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">${activity.duration_minutes}</span>
+              <span class="stat-label">min</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">${pace}</span>
+              <span class="stat-label">min/km</span>
+            </div>
+          </div>
+          <p class="activity-date">📅 ${activity.date}</p>
+          ${activity.notes ? `<p class="activity-notes">📝 ${escapeHtml(activity.notes)}</p>` : ''}
+        `;
+      } catch (err) {
+        container.innerHTML = '<p class="error">This shared activity was not found or is no longer public.</p>';
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    loadSharedActivity();
+  </script>
+</body>
+</html>
